@@ -1,0 +1,25 @@
+
+databases:
+  - name: job-portal-db
+    plan: free
+    databaseName: job_portal
+    user: job_portal_user
+
+services:
+  - type: web
+    name: django-job-portal
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "python -m gunicorn config.wsgi:application"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: job-portal-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.12.8"
